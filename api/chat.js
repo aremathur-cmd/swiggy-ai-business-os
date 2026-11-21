@@ -1,4 +1,4 @@
-
+ 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -42,20 +42,55 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(15000)
     });
 
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    const rawResponse = await response.text();
+
+    console.log("n8n HTTP status:", response.status);
+    console.log("n8n Content-Type:", contentType);
+    console.log("n8n Response length:", rawResponse.length);
+
     if (!response.ok) {
+      console.error("n8n upstream HTTP error:", response.status);
+
       return res.status(502).json({
-        error: "Automation service unavailable"
+        error: "Automation service unavailable",
+        upstreamStatus: response.status
       });
     }
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = JSON.parse(rawResponse);
+    } catch {
+      console.error("n8n returned invalid JSON");
+
+      return res.status(502).json({
+        error: "Invalid JSON response from n8n"
+      });
+    }
+
+    if (
+      !data ||
+      typeof data !== "object" ||
+      typeof data.reply !== "string"
+    ) {
+      return res.status(502).json({
+        error: "Unexpected n8n response format"
+      });
+    }
 
     return res.status(200).json({
       success: true,
-      reply: data.reply || "No response received",
+      reply: data.reply,
       mode: data.mode || "demo"
     });
+
   } catch (error) {
+    console.error("n8n request failed:", error.name, error.message);
+
     return res.status(502).json({
       error: "Unable to reach AI workflow"
     });
