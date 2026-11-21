@@ -1,0 +1,9 @@
+{
+  "name":"Swiggy AI OS - Partner Intake Starter (Demo)",
+  "nodes":[
+    {"parameters":{"httpMethod":"POST","path":"swiggy-partner-intake","responseMode":"onReceived","options":{}},"id":"webhook-1","name":"Partner Application Webhook","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[260,300],"webhookId":"swiggy-partner-intake"},
+    {"parameters":{"jsCode":"const x=$json.body||$json; const required=['partner_id','business_name','city','fssai_number','address']; const missing=required.filter(k=>!String(x[k]||'').trim()); return [{json:{partner_id:x.partner_id||null,business_name:x.business_name||null,city:x.city||null,fssai_number:x.fssai_number||null,address:x.address||null,missing_fields:missing,verification_status:missing.length?'Limited Info':'Pending Human Review',confidence_score:null,verified:false,checked_at:new Date().toISOString(),note:'Intake validation only; no FSSAI or address lookup performed'}}];"},"id":"validate-1","name":"Validate Intake (Not Verification)","type":"n8n-nodes-base.code","typeVersion":2,"position":[520,300]}
+  ],
+  "connections":{"Partner Application Webhook":{"main":[[{"node":"Validate Intake (Not Verification)","type":"main","index":0}]]}},
+  "settings":{"executionOrder":"v1"},"active":false
+}
