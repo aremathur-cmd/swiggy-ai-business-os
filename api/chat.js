@@ -1,1 +1,76 @@
-console.error("n8n request failed:", error.name, error.message);
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
+  }
+
+  const message = req.body?.message;
+
+  if (
+    typeof message !== "string" ||
+    !message.trim() ||
+    message.length > 2000
+  ) {
+    return res.status(400).json({
+      error: "Invalid message"
+    });
+  }
+
+  const url = process.env.N8N_CHAT_WEBHOOK_URL;
+  const apiKey = process.env.N8N_WEBHOOK_SECRET;
+
+  if (!url || !apiKey) {
+    return res.status(503).json({
+      error: "Chat integration not configured"
+    });
+  }
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Swiggy-API-Key": apiKey
+      },
+      body: JSON.stringify({
+        message: message.trim(),
+        restaurant_id: "DEMO-1024",
+        source: "swiggy-ai-business-os"
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+
+    if (!response.ok) {
+      console.error(
+        "n8n HTTP error:",
+        response.status,
+        await response.text()
+      );
+
+      return res.status(502).json({
+        error: "Automation service unavailable"
+      });
+    }
+
+    const data = await response.json();
+
+    return res.status(200).json({
+      success: true,
+      reply: data.reply || "No response received",
+      mode: data.mode || "demo"
+    });
+
+  } catch (error) {
+    console.error(
+      "n8n request failed:",
+      error.name,
+      error.message
+    );
+
+    return res.status(502).json({
+      error: "Unable to reach AI workflow"
+    });
+  }
+}
