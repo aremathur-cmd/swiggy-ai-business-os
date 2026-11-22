@@ -60,9 +60,14 @@ export default async function handler(req, res) {
       try { data = JSON.parse(data); } catch { data = { reply: data }; }
     }
 
+    if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+      console.error("n8n returned no reply:", JSON.stringify(data).slice(0, 300));
+      return res.status(502).json({ error: "AI returned an empty reply" });
+    }
+
     return res.status(200).json({
       success: true,
-      reply: data.reply || "No response received",
+      reply: data.reply,
       mode: data.mode || "demo"
     });
 
