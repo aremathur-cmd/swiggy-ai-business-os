@@ -54,7 +54,11 @@ export default async function handler(req, res) {
       });
     }
 
-    const data = await response.json();
+    // n8n may return an object or a JSON string (if the response body was stringified)
+    let data = await response.json().catch(() => ({}));
+    if (typeof data === "string") {
+      try { data = JSON.parse(data); } catch { data = { reply: data }; }
+    }
 
     return res.status(200).json({
       success: true,
