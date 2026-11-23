@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   // Demo endpoint only: protect with user authentication
   // and restaurant-level authorization before real data.
   const url = process.env.N8N_ANALYTICS_WEBHOOK_URL;
-  const secret = process.env.N8N_ANALYTICS_SECRET;
+  const secret = process.env.N8N_ANALYTICS_SECRET || process.env.N8N_WEBHOOK_SECRET;
 
   if (!url || !secret) {
     return res.status(503).json({
@@ -31,6 +31,7 @@ export default async function handler(req, res) {
     });
 
     if (!response.ok) {
+      console.error("n8n analytics HTTP error:", response.status, (await response.text()).slice(0, 300));
       return res.status(502).json({
         success: false,
         error: "Analytics service unavailable"
@@ -56,6 +57,7 @@ export default async function handler(req, res) {
     return res.status(200).json(data);
 
   } catch (error) {
+    console.error("n8n analytics request failed:", error.name, error.message);
     return res.status(502).json({
       success: false,
       error: "Unable to reach analytics workflow"
