@@ -10,3 +10,14 @@
 .bar:last-child .bar-fill{opacity:1}
 .bar-val{font-size:11px;color:#374151;font-weight:600}
 .bar-label{font-size:11px;color:#6b7280}
+.insights{margin-bottom:18px}
+.insights .panel-title{display:flex;justify-content:space-between;align-items:center}
+.primary.small{padding:8px 14px;font-size:13px}
+.primary.small:disabled{opacity:.6;cursor:wait}
+.insight-summary{font-size:14px;line-height:1.6;margin:4px 0 14px;color:#111827}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.insights h4{font-size:13px;margin:12px 0 4px;color:#f36522}
+.insights p,.insights li{font-size:13px;line-height:1.55;color:#374151}
+.insights ol{margin:4px 0 0 18px;padding:0}
+.err-text{color:#b91c1c;font-size:13px}
+@media(max-width:760px){.insight-grid{grid-template-columns:1fr}}
