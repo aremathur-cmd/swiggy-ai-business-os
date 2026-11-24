@@ -59,3 +59,9 @@
 .status-line{font-size:13px;margin:10px 0 0}
 @media(max-width:900px){.mkt-form{grid-template-columns:1fr 1fr}.roi-grid{grid-template-columns:1fr 1fr}.roi-out{grid-template-columns:1fr 1fr}}
 @media print{body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%;gap:10px}.no-print,.roi-grid{display:none!important}.mkt-sec{break-inside:avoid;box-shadow:none}elevenlabs-convai{display:none}.creative{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cta,.roi-out>div{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.adc-bar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.adc-bar label{margin:0}
+.adc-bar select{margin-top:6px;width:auto}
+.adc-img{display:block;width:100%;max-width:432px;aspect-ratio:4/5;margin-top:14px;border-radius:12px;box-shadow:0 6px 20px #0002}
+.adc-img.tall{max-width:300px;aspect-ratio:9/16}
+@media print{.adc-img{max-width:320px;box-shadow:none}}
