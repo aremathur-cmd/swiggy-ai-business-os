@@ -1,5 +1,25 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Swiggy AI Business OS | Capstone Demo</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script>
 <!-- ElevenLabs voice assistant: answers by calling /api/chat (n8n + Google Sheets). Agent ID is public by design; no secrets here. -->
 <elevenlabs-convai agent-id="agent_8401m878sex6ek6v8zk6mb5sgn5r"></elevenlabs-convai>
-<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script><!-- Swiggy Business Mitra Voice Assistant -->
+
+<elevenlabs-convai
+  agent-id="agent_8401m878sex6ek6v8zk6mb5sgn5r"
+  action-text="Talk to Business Mitra"
+  start-call-text="Start Voice Chat"
+  end-call-text="End Chat"
+  listening-text="Listening to you..."
+  speaking-text="Business Mitra is speaking..."
+  avatar-orb-color-1="#FC8019"
+  avatar-orb-color-2="#FFB366"
+  dismissible="true">
+</elevenlabs-convai>
+
+<script
+  src="https://unpkg.com/@elevenlabs/convai-widget-embed"
+  async
+  type="text/javascript">
+</script>
+
+<!-- End Voice Assistant -->
 </body></html>
