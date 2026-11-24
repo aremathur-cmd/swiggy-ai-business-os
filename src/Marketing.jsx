@@ -107,7 +107,7 @@ function AdComposer({ c, b, f, onNotice }) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.success) throw new Error(d.error || 'Image generation failed');
       const img = new Image();
-      await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('Could not load image')); img.src = `data:${d.mimeType};base64,${d.image}`; });
+      await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('Could not load image')); img.crossOrigin = 'anonymous'; img.src = d.imageUrl; });
       setSt({ loading: false, ad: compose(img, c, b, f, tall), error: null });
       onNotice('Ad image generated with Kling. Nothing was published.');
     } catch (e) { setSt(s => ({ ...s, loading: false, error: e.message || 'Image generation failed' })); }
@@ -118,7 +118,7 @@ function AdComposer({ c, b, f, onNotice }) {
   return <div className="adc">
     <div className="adc-bar no-print">
       <label>Photo style<select value={style} onChange={e => setStyle(e.target.value)}><option value="vibrant">Vibrant orange</option><option value="premium">Premium dark</option><option value="homestyle">Homestyle table</option></select></label>
-      <button className="primary small" onClick={gen} disabled={st.loading}><ImageIcon size={14} /> {st.loading ? 'Creating image with Kling… (20–45 s)' : st.ad ? 'Regenerate image' : 'Generate ad image (Kling)'}</button>
+      <button className="primary small" onClick={gen} disabled={st.loading}><ImageIcon size={14} /> {st.loading ? 'Creating image with Kling… (about 40 s)' : st.ad ? 'Regenerate image' : 'Generate ad image (Kling)'}</button>
       {st.ad && <button className="secondary" onClick={download}><Download size={14} /> Download JPG</button>}
     </div>
     {st.error && <p className="err-text no-print">Image unavailable: {st.error}</p>}

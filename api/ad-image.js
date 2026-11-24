@@ -1,6 +1,6 @@
 export const config = { maxDuration: 60 };
 
-// Gemini ad image: POST {menuItem, channel, style}, n8n (Phase 6b, Kling AI) returns a base64 food photo (no text).
+// Gemini ad image: POST {menuItem, channel, style}, n8n (Phase 6b, Kling Image 4.0) returns a link to the food photo (no text).
 const CHANNELS = ["Instagram", "Facebook", "WhatsApp", "Swiggy in-app"];
 const STYLES = ["vibrant", "premium", "homestyle"];
 
@@ -40,9 +40,9 @@ export default async function handler(req, res) {
       return res.status(502).json({ success: false, error: "Image service unavailable" });
     }
     const data = await response.json();
-    const okMime = ["image/png", "image/jpeg", "image/webp"];
-    if (!data || data.success !== true || typeof data.image !== "string" || data.image.length < 1000 ||
-        !/^[A-Za-z0-9+/=]+$/.test(data.image.slice(0, 200)) || !okMime.includes(data.mimeType)) {
+    let host = "";
+    try { host = new URL(data && data.imageUrl).hostname; } catch { host = ""; }
+    if (!data || data.success !== true || !/(^|\.)klingai\.com$/.test(host) || !/^https:/.test(data.imageUrl)) {
       console.error("n8n ad-image invalid response:", JSON.stringify(data).slice(0, 200));
       return res.status(502).json({ success: false, error: (data && data.error) || "Invalid image response" });
     }
@@ -50,10 +50,9 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       model: data.model,
-      mimeType: data.mimeType,
       aspect: data.aspect,
       generatedAt: data.generatedAt,
-      image: data.image
+      imageUrl: data.imageUrl
     });
   } catch (error) {
     console.error("n8n ad-image request failed:", error.name, error.message);
