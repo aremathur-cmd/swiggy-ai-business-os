@@ -21,3 +21,41 @@
 .insights ol{margin:4px 0 0 18px;padding:0}
 .err-text{color:#b91c1c;font-size:13px}
 @media(max-width:760px){.insight-grid{grid-template-columns:1fr}}
+.mkt{display:flex;flex-direction:column;gap:18px}
+.mkt .panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mkt-form{display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px}
+.mkt-form input,.mkt-form select{width:100%;margin-top:6px}
+.mkt .primary:not(.small){display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;padding:12px 18px;font-weight:800;margin-top:6px}
+.mkt .secondary{display:inline-flex;align-items:center;gap:6px;margin-top:0;padding:8px 12px}
+.mkt .primary.small{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;font-weight:800}
+.print-area{display:flex;flex-direction:column;gap:16px}
+.mkt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mkt-actions{display:flex;gap:8px}
+.mkt-title{margin:0;font-size:24px}
+.mkt-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.mkt-sec h4{font-size:13px;margin:18px 0 8px;color:#f36522}
+.kv{width:100%;border-collapse:collapse;font-size:13px}
+.kv th{text-align:left;width:38%;color:#6b7280;font-weight:600;padding:9px 0;border-bottom:1px solid #eff0f2;vertical-align:top}
+.kv td{padding:9px 0;border-bottom:1px solid #eff0f2;color:#111827}
+.caption{white-space:pre-line;font-size:14px;line-height:1.6;margin:0 0 10px}
+.hashtags{color:#2563eb;font-size:13px;margin:0}
+.cta{display:inline-block;background:#111827;color:#fff;font-weight:800;padding:12px 18px;border-radius:10px;letter-spacing:.3px}
+.prompt{font-size:13px;line-height:1.6;background:#f7f8fa;border:1px dashed #d7dbe0;border-radius:10px;padding:14px;margin:0}
+.calendar{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.calendar>div{border:1px solid #eceef0;border-radius:10px;padding:12px;font-size:13px}
+.calendar span{display:block;font-size:11px;font-weight:800;color:#f36522;text-transform:uppercase}
+.calendar b{display:block;margin:4px 0}
+.calendar p{margin:0;color:#4b5563;line-height:1.45}
+.warn{display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:12px 14px;border-radius:10px;font-size:13px}
+.roi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0 12px}
+.roi-grid label{margin:6px 0}
+.roi-input{display:flex;align-items:center;gap:6px;margin-top:6px}
+.roi-input input{width:100%}
+.roi-input span{font-size:12px;color:#6b7280}
+.roi-out{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 8px}
+.roi-out>div{background:#fff4ec;border-radius:10px;padding:12px}
+.roi-out span{display:block;font-size:11px;color:#9a3412;font-weight:700}
+.roi-out b{font-size:20px;color:#111827}
+.status-line{font-size:13px;margin:10px 0 0}
+@media(max-width:900px){.mkt-form{grid-template-columns:1fr 1fr}.roi-grid{grid-template-columns:1fr 1fr}.roi-out{grid-template-columns:1fr 1fr}}
+@media print{body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%;gap:10px}.no-print,.roi-grid{display:none!important}.mkt-sec{break-inside:avoid;box-shadow:none}elevenlabs-convai{display:none}.creative{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cta,.roi-out>div{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
