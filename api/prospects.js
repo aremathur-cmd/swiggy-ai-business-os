@@ -3,9 +3,10 @@ export const config = { maxDuration: 60 };
 // Phase 10: AI Partner Acquisition Studio. One n8n webhook, four actions:
 //   list     - prospects from the PROSPECTS sheet
 //   discover - Bright Data (Google Maps) search + OpenAI qualification (max 10 per search)
+//   enrich   - Hunter.io owner lookup (by website domain) for one prospect
 //   decide   - approve / reject. Approved prospects are added to RESTAURANT_PARTNERS
 //              and this route then runs the Phase 9 CRM sync so they reach HubSpot.
-const ACTIONS = ["list", "discover", "decide"]; // owner lookup (Apollo) is off: free plan has no API access
+const ACTIONS = ["list", "discover", "enrich", "decide"];
 const CATEGORIES = ["restaurant", "cloud kitchen", "cafe", "bakery", "sweet shop", "quick service restaurant", "dhaba"];
 
 function n8nUrl(path, override) {
@@ -29,6 +30,7 @@ function buildPayload(action, b) {
   }
   const prospectId = text(b.prospectId, 20);
   if (!/^PR-[0-9A-Z]{3,12}$/.test(prospectId)) return { error: "Valid prospectId is required" };
+  if (action === "enrich") return { action, prospectId };
   if (!["approve", "reject"].includes(b.decision)) return { error: "Decision must be approve or reject" };
   return { action, prospectId, decision: b.decision };
 }

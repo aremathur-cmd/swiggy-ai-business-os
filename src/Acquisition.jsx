@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Sparkles, Check, X, ExternalLink, MapPin, Star, Target, Phone, Handshake } from 'lucide-react';
+import { Search, Sparkles, UserSearch, Check, X, ExternalLink, MapPin, Star, Target, Users, Handshake } from 'lucide-react';
 
 // Phase 10: AI Partner Acquisition Studio
-// Bright Data (discover) -> OpenAI (qualify) -> human approval -> HubSpot
+// Bright Data (discover) -> OpenAI (qualify) -> Hunter.io (owner lookup) -> human approval -> HubSpot
 const CATEGORIES = [['restaurant', 'Restaurant'], ['cloud kitchen', 'Cloud kitchen'], ['cafe', 'Cafe'], ['bakery', 'Bakery'], ['sweet shop', 'Sweet shop'], ['quick service restaurant', 'Quick service (QSR)'], ['dhaba', 'Dhaba']];
 const tierTag = t => t === 'A' ? 'green' : t === 'B' ? 'orange' : t === 'C' ? 'red' : '';
 const statusTag = s => s === 'Approved' ? 'green' : s === 'Rejected' ? 'red' : '';
@@ -44,6 +44,10 @@ export default function Acquisition({ onNotice }) {
     const d = await run({ action: 'discover', ...form }, 'discover');
     if (d) { setFilter('Open'); onNotice && onNotice(d.message || (d.newCount ? d.newCount + ' new prospects found.' : 'No new prospects found.')); }
   }
+  async function enrich(p) {
+    const d = await run({ action: 'enrich', prospectId: p.id }, p.id);
+    if (d) { const x = d.prospects.find(q => q.id === p.id); onNotice && onNotice(x ? p.name + ': ' + x.enrichment : 'Enrichment finished.'); }
+  }
   async function decide(p, decision) {
     const d = await run({ action: 'decide', prospectId: p.id, decision }, p.id);
     if (!d) return;
@@ -55,7 +59,7 @@ export default function Acquisition({ onNotice }) {
 
   const open = list.filter(p => p.status !== 'Approved' && p.status !== 'Rejected');
   const shown = filter === 'Open' ? open : filter === 'All' ? list : list.filter(p => p.status === filter);
-  const a = open.filter(p => p.tier === 'A').length, contactable = open.filter(p => p.phone || p.website).length, approved = list.filter(p => p.status === 'Approved').length;
+  const a = open.filter(p => p.tier === 'A').length, enriched = list.filter(p => /owner found|business email/i.test(p.enrichment)).length, approved = list.filter(p => p.status === 'Approved').length;
 
   return <>
     <section className="panel">
@@ -76,7 +80,7 @@ export default function Acquisition({ onNotice }) {
     <div className="metrics">
       <div className="metric"><div className="metric-top"><span>Open prospects</span><Target size={19} /></div><strong>{open.length}</strong><small>Awaiting review</small></div>
       <div className="metric"><div className="metric-top"><span>Tier A (contact first)</span><Star size={19} /></div><strong>{a}</strong><small>AI score 75+</small></div>
-      <div className="metric"><div className="metric-top"><span>Contactable</span><Phone size={19} /></div><strong>{contactable}</strong><small>Open prospects with phone or website</small></div>
+      <div className="metric"><div className="metric-top"><span>Owners identified</span><Users size={19} /></div><strong>{enriched}</strong><small>Via Hunter.io</small></div>
       <div className="metric"><div className="metric-top"><span>Approved partners</span><Handshake size={19} /></div><strong>{approved}</strong><small>Sent to HubSpot CRM</small></div>
     </div>
 
@@ -94,17 +98,19 @@ export default function Acquisition({ onNotice }) {
           <small className="muted">{[p.category, p.rating != null ? '★ ' + p.rating + (p.reviews != null ? ' (' + p.reviews.toLocaleString('en-IN') + ' reviews)' : '') : 'No rating', p.priceLevel].filter(Boolean).join(' · ')}</small>
           <small className="muted"><MapPin size={11} /> {p.address || p.city} {p.phone && '· ' + p.phone}</small>
           {p.reason && <p className="acq-reason">{p.reason}</p>}
+          <small className="acq-owner">{p.ownerName ? <>Owner: <b>{p.ownerName}</b>{p.ownerTitle && ', ' + p.ownerTitle}{p.ownerEmail && ' · ' + p.ownerEmail} <Link href={p.ownerLinkedIn}>LinkedIn</Link></> : <span className="muted">{p.enrichment || 'Not enriched'}</span>}</small>
           <small><Link href={p.mapsUrl}>Google Maps</Link> {p.website && <Link href={p.website}>Website</Link>} {p.restaurantId && <span className="muted">· Partner ID {p.restaurantId}</span>}</small>
         </div>
         <div className="acq-actions">
           {p.status !== 'Approved' && p.status !== 'Rejected' && <>
-            <button className="primary" disabled={!!busy} onClick={() => decide(p, 'approve')}><Check size={14} /> {busy === p.id ? 'Working…' : 'Approve'}</button>
+            <button className="secondary" disabled={!!busy} onClick={() => enrich(p)}><UserSearch size={14} /> {busy === p.id ? 'Working…' : /owner found/i.test(p.enrichment) ? 'Re-check owner' : 'Find owner'}</button>
+            <button className="primary" disabled={!!busy} onClick={() => decide(p, 'approve')}><Check size={14} /> Approve</button>
             <button className="secondary" disabled={!!busy} onClick={() => decide(p, 'reject')}><X size={14} /> Reject</button>
           </>}
           {p.status === 'Rejected' && <button className="secondary" disabled={!!busy} onClick={() => decide(p, 'approve')}><Check size={14} /> Approve instead</button>}
         </div>
       </div>)}</div>
-      <small className="muted">Scores are AI estimates from public Google Maps data (rating, reviews, category). Verify before outreach. Approved restaurants reach HubSpot with the Google Maps phone number as the contact.</small>
+      <small className="muted">Scores are AI estimates from public Google Maps data (rating, reviews, category). Verify before outreach. Owner details come from Hunter.io using the restaurant's website, and may be incomplete; restaurants without their own website can't be looked up.</small>
     </section>
   </>;
 }
