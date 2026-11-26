@@ -92,3 +92,13 @@
 .lib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .lib-detail h5{margin:10px 0 4px;font-size:12px;color:#f36522}
 @media(max-width:900px){.recs,.offers,.social-grid,.lib-grid{grid-template-columns:1fr}}
+/* Phase 10: Partner Acquisition Studio */
+.acq-form{display:grid;grid-template-columns:1.2fr 1.2fr 1.2fr auto;gap:14px;align-items:end}.acq-form label{margin:0!important}.acq-form .primary{display:inline-flex;align-items:center;gap:7px;margin:0;height:45px;white-space:nowrap}
+.toast.err{background:#fff0f0;color:#9b1c1c;border-color:#f6c9c9}
+.acq-list{display:grid;gap:12px;margin-bottom:14px}
+.acq-card{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:16px;align-items:start;border:1px solid #eceef1;border-radius:12px;padding:16px;background:#fff}.acq-card.new{border-color:#f7b48c;background:#fffaf6}
+.acq-score{display:flex;flex-direction:column;align-items:center;gap:7px}.acq-score b{font-size:30px;font-weight:900;color:#e96527;line-height:1}
+.acq-main{display:grid;gap:5px;min-width:0}.acq-main small{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px}.acq-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.acq-head b{font-size:15px}
+.acq-reason{margin:4px 0!important;font-size:13px;color:#3f4650}.acq-owner b{font-size:12px}
+.acq-actions{display:flex;flex-direction:column;gap:7px;min-width:150px}.acq-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0}
+@media(max-width:900px){.acq-form{grid-template-columns:1fr 1fr}.acq-card{grid-template-columns:60px minmax(0,1fr)}.acq-actions{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;min-width:0}}
