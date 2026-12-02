@@ -1,4 +1,4 @@
-export const config = { maxDuration: 60 };
+ export const config = { maxDuration: 60 };
 
 // Gemini ad image: POST {menuItem, channel, style}, n8n (Phase 6b, Kling Image 4.0) returns a link to the food photo (no text).
 const CHANNELS = ["Instagram", "Facebook", "WhatsApp", "Swiggy in-app"];
@@ -22,10 +22,15 @@ export default async function handler(req, res) {
   const b = req.body && typeof req.body === "object" ? req.body : {};
   const menuItem = typeof b.menuItem === "string" ? b.menuItem.replace(/[\r\n<>{}]/g, " ").trim().slice(0, 60) : "";
   if (!menuItem) return res.status(400).json({ success: false, error: "Menu item is required" });
+  // Async mode: the first call starts a Kling task and returns its id; later calls pass taskId to check status.
+  // Kling Image 4.0 can take 60-100 s, longer than one serverless request, so the browser polls instead.
+  const taskId = typeof b.taskId === "string" && /^\d{1,30}$/.test(b.taskId) ? b.taskId : "";
   const payload = {
     menuItem,
     channel: CHANNELS.includes(b.channel) ? b.channel : "Instagram",
-    style: STYLES.includes(b.style) ? b.style : "vibrant"
+    style: STYLES.includes(b.style) ? b.style : "vibrant",
+    mode: "async",
+    ...(taskId ? { taskId } : {})
   };
 
   try {
@@ -33,22 +38,26 @@ export default async function handler(req, res) {
       method: "POST",
       headers: { "X-Swiggy-API-Key": secret, "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(55000)
+      signal: AbortSignal.timeout(25000)
     });
     if (!response.ok) {
       console.error("n8n ad-image HTTP error:", response.status, (await response.text()).slice(0, 300));
       return res.status(502).json({ success: false, error: "Image service unavailable" });
     }
     const data = await response.json();
+    res.setHeader("Cache-Control", "no-store");
+    if (data && data.success === true && data.status === "processing" && /^\d{1,30}$/.test(String(data.taskId || ""))) {
+      return res.status(202).json({ success: true, status: "processing", taskId: String(data.taskId) });
+    }
     let host = "";
     try { host = new URL(data && data.imageUrl).hostname; } catch { host = ""; }
     if (!data || data.success !== true || !/(^|\.)klingai\.com$/.test(host) || !/^https:/.test(data.imageUrl)) {
       console.error("n8n ad-image invalid response:", JSON.stringify(data).slice(0, 200));
       return res.status(502).json({ success: false, error: (data && data.error) || "Invalid image response" });
     }
-    res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       success: true,
+      status: "succeeded",
       model: data.model,
       aspect: data.aspect,
       generatedAt: data.generatedAt,
