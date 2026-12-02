@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+ import React, { useState } from 'react';
 import { Megaphone, Copy, Download, AlertTriangle, Sparkles, Calculator, ImageIcon, Lightbulb, Library, CheckCircle2, XCircle, RefreshCw, MessageCircle, Film, Tag } from 'lucide-react';
 
 const OBJECTIVES = ['Increase orders', 'Promote a menu item', 'Win back customers', 'Boost weekday sales', 'Festival campaign', 'Increase average order value'];
@@ -103,9 +103,20 @@ function AdComposer({ c, b, f, onNotice }) {
     if (st.loading) return;
     setSt({ loading: true, ad: st.ad, error: null });
     try {
-      const r = await fetch('/api/ad-image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ menuItem: b.menuItem, channel: b.channel, style }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.success) throw new Error(d.error || 'Image generation failed');
+      // Start the Kling task, then check every 4 s (up to ~3 min) until the image is ready.
+      const call = async extra => {
+        const r = await fetch('/api/ad-image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ menuItem: b.menuItem, channel: b.channel, style, ...extra }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.success) throw new Error(d.error || 'Image generation failed');
+        return d;
+      };
+      let d = await call({});
+      for (let i = 0; d.status === 'processing' && i < 45; i++) {
+        await new Promise(ok => setTimeout(ok, 4000));
+        d = await call({ taskId: d.taskId });
+      }
+      if (d.status === 'processing') throw new Error('Kling is still working on the image. Please try again in a minute.');
+      if (!d.imageUrl) throw new Error('Kling returned no image');
       const img = new Image();
       await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('Could not load image')); img.crossOrigin = 'anonymous'; img.src = d.imageUrl; });
       setSt({ loading: false, ad: compose(img, c, b, f, tall), error: null });
@@ -118,7 +129,7 @@ function AdComposer({ c, b, f, onNotice }) {
   return <div className="adc">
     <div className="adc-bar no-print">
       <label>Photo style<select value={style} onChange={e => setStyle(e.target.value)}><option value="vibrant">Vibrant orange</option><option value="premium">Premium dark</option><option value="homestyle">Homestyle table</option></select></label>
-      <button className="primary small" onClick={gen} disabled={st.loading}><ImageIcon size={14} /> {st.loading ? 'Creating image with Kling… (about 40 s)' : st.ad ? 'Regenerate image' : 'Generate ad image (Kling)'}</button>
+      <button className="primary small" onClick={gen} disabled={st.loading}><ImageIcon size={14} /> {st.loading ? 'Creating image with Kling… (about 1–2 min)' : st.ad ? 'Regenerate image' : 'Generate ad image (Kling)'}</button>
       {st.ad && <button className="secondary" onClick={download}><Download size={14} /> Download JPG</button>}
     </div>
     {st.error && <p className="err-text no-print">Image unavailable: {st.error}</p>}
